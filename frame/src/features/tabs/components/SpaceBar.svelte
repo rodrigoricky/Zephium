@@ -143,7 +143,7 @@
     padding-inline: 10px 7px;
     border: 0;
     border-radius: var(--radius-row);
-    background: transparent;
+    background: var(--color-surface);
     color: var(--color-label-secondary);
     font: inherit;
     font-size: var(--sidebar-row-text);
@@ -159,8 +159,12 @@
   .space-chip:hover,
   .space-chip:focus-visible,
   .space-chip[data-state="open"] {
-    background: var(--row-hover);
+    background: var(--color-raised);
     color: var(--color-text);
+  }
+
+  .space-chip:active {
+    background: var(--color-float);
   }
 
   .space-chip:focus-visible {

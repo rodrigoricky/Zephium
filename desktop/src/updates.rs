@@ -65,11 +65,30 @@ static INSTALL_AFTER_EXIT: Mutex<Option<(Parked, std::path::PathBuf)>> = Mutex::
 const SUPPORTED: bool = !cfg!(debug_assertions) && cfg!(any(target_os = "macos", windows));
 
 fn supported_identity(native_release: bool, identifier: &str) -> bool {
-    native_release && identifier == "app.zephium"
+    // Ricky has no upstream binary update channel. This guard only permits a
+    // future Ricky-owned signed endpoint after its identity is configured;
+    // Zephium release metadata can never install over this bundle.
+    native_release && identifier == "app.ricky.browser"
 }
 
 fn supported(app: &tauri::AppHandle) -> bool {
-    supported_identity(SUPPORTED, &app.config().identifier)
+    if !supported_identity(SUPPORTED, &app.config().identifier) {
+        return false;
+    }
+    // Ricky intentionally ships without Zephium's release endpoint or public
+    // signing key. Do not start a periodic network worker until a Ricky-owned
+    // signed channel is explicitly configured in the production overlay.
+    let Some(updater) = app.config().plugins.0.get("updater") else {
+        return false;
+    };
+    updater
+        .get("pubkey")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|key| !key.is_empty())
+        && updater
+            .get("endpoints")
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|endpoints| !endpoints.is_empty())
 }
 /// The release's highlights, kept from its download for the first launch of it.
 const HIGHLIGHTS: &str = "updates.highlights";
@@ -685,18 +704,18 @@ mod tests {
 
     #[test]
     fn only_the_release_production_identity_can_use_the_production_updater() {
-        assert!(supported_identity(true, "app.zephium"));
+        assert!(supported_identity(true, "app.ricky.browser"));
         for identifier in [
             "app.zephium.dev",
             "app.zephium.protection-qa",
             "app.zephium.files-qa",
             "app.zephium.webext-qa",
             "",
-            "app.zephium.evil",
+            "app.ricky.evil",
         ] {
             assert!(!supported_identity(true, identifier), "{identifier}");
         }
-        assert!(!supported_identity(false, "app.zephium"));
+        assert!(!supported_identity(false, "app.ricky.browser"));
     }
 
     #[test]

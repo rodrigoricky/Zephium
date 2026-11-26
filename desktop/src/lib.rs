@@ -173,6 +173,14 @@ use std::sync::{Arc, Mutex, OnceLock};
 use raw_window_handle::HasWindowHandle;
 use serde::{Deserialize, Serialize};
 use tauri::{LogicalPosition, Manager, State, WebviewWindow};
+
+#[cfg(feature = "work-product")]
+pub(crate) fn record_work_diagnostic(arguments: std::fmt::Arguments<'_>) {
+    work_provider::record_diagnostic(arguments);
+}
+
+#[cfg(not(feature = "work-product"))]
+pub(crate) fn record_work_diagnostic(_arguments: std::fmt::Arguments<'_>) {}
 use tauri_specta::{collect_commands, collect_events, Event};
 
 use zephium_app::{
@@ -2173,6 +2181,7 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             launcher_set_double_tap,
             launcher_open_accessibility,
             setting_get,
+            work_available,
             search_shortcut_defaults,
             setting_set,
             windows_privacy::windows_diagnostics_settings,
@@ -5538,6 +5547,15 @@ async fn setting_get(caller: WebviewWindow, key: String) -> Option<String> {
     .flatten()
 }
 
+/// Reports whether this binary contains the optional Work/AI product graph.
+/// This is a build capability, not mutable user state, so panel/settings can
+/// decide their module graph without importing the browser-only runtime.
+#[tauri::command]
+#[specta::specta]
+fn work_available(caller: WebviewWindow) -> bool {
+    authorize(&caller, CallerPolicy::AnyChrome, "work_available") && cfg!(feature = "work-product")
+}
+
 #[tauri::command]
 #[specta::specta]
 fn setting_set(
@@ -6470,7 +6488,7 @@ fn build_quit_menu_item(
 ) -> tauri::Result<tauri::menu::MenuItem<tauri::Wry>> {
     // Native terminate: bypasses Tauri's ExitRequested path on macOS.
     // An ordinary menu event reaches the existing draft/store shutdown barrier.
-    tauri::menu::MenuItemBuilder::with_id("browser.quit", menu_text::label("Quit Zephium"))
+    tauri::menu::MenuItemBuilder::with_id("browser.quit", menu_text::label("Quit Ricky"))
         .accelerator("CmdOrCtrl+Q")
         .build(handle)
 }
@@ -6495,7 +6513,7 @@ fn build_menu(
     let about =
         tauri::menu::MenuItemBuilder::with_id(help::ABOUT, menu_text::label("About Zephium"))
             .build(handle)?;
-    let app_menu = SubmenuBuilder::new(handle, menu_text::label("Zephium"))
+    let app_menu = SubmenuBuilder::new(handle, menu_text::label("Ricky"))
         .item(&about)
         .separator()
         .item(&item("browser.settings")?)
@@ -6504,7 +6522,7 @@ fn build_menu(
     let app_menu = app_menu
         .services_with_text(menu_text::label("Services"))
         .separator()
-        .hide_with_text(menu_text::label("Hide Zephium"))
+        .hide_with_text(menu_text::label("Hide Ricky"))
         .hide_others_with_text(menu_text::label("Hide Others"))
         .show_all_with_text(menu_text::label("Show All"))
         .separator();
@@ -8316,7 +8334,7 @@ fn finish_browser_setup(
                     .map_err(|error| std::io::Error::other(error.to_string()))?,
             ),
         )
-        .title("Zephium")
+        .title("Ricky")
         .incognito(true)
         .devtools(cfg!(debug_assertions))
         .general_autofill_enabled(false)
@@ -10414,6 +10432,23 @@ mod tests {
     }
 
     #[test]
+    fn ricky_production_identity_is_isolated_from_upstream_zephium() {
+        let base: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).expect("valid config");
+        let mac: serde_json::Value = serde_json::from_str(include_str!("../tauri.macos.conf.json"))
+            .expect("valid macOS overlay");
+        assert_eq!(base["identifier"], "app.zephium");
+        assert_eq!(base["plugins"]["updater"]["pubkey"], "");
+        assert!(base["plugins"]["updater"]["endpoints"]
+            .as_array()
+            .is_some_and(Vec::is_empty));
+        assert_eq!(mac["productName"], "Ricky");
+        assert_eq!(mac["identifier"], "app.ricky.browser");
+        assert_eq!(mac["app"]["windows"][0]["title"], "Ricky");
+        assert_ne!(mac["identifier"], base["identifier"]);
+    }
+
+    #[test]
     fn onboarding_hands_the_window_to_the_browser_without_showing_it_unready() {
         let source = include_str!("lib.rs");
         let production = source
@@ -11216,14 +11251,12 @@ mod tests {
         let plist = include_str!("../Info.plist");
         assert!(plist.contains("<key>NSCameraUsageDescription</key>"));
         assert!(plist.contains("<key>NSMicrophoneUsageDescription</key>"));
-        assert!(
-            plist.contains("Zephium uses the camera only when you allow a website to access it.")
-        );
+        assert!(plist.contains("Ricky uses the camera only when you allow a website to access it."));
         assert!(plist.contains(
-            "Zephium uses the microphone while you dictate in Work, and for a website only when you allow it."
+            "Ricky uses the microphone while you dictate in Work, and for a website only when you allow it."
         ));
         assert!(plist.contains("<key>NSSpeechRecognitionUsageDescription</key>"));
-        assert!(plist.contains("Zephium turns what you dictate in Work into text on this Mac."));
+        assert!(plist.contains("Ricky turns what you dictate in Work into text on this Mac."));
         for key in [
             "NSLocationUsageDescription",
             "NSLocationWhenInUseUsageDescription",

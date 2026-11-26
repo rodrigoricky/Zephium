@@ -526,6 +526,12 @@ export const commands = {
 } | null>("launcher_set_double_tap", { mode }),
 	launcherOpenAccessibility: () => __TAURI_INVOKE<void>("launcher_open_accessibility"),
 	settingGet: (key: string) => __TAURI_INVOKE<string | null>("setting_get", { key }),
+	/**
+	 *  Reports whether this binary contains the optional Work/AI product graph.
+	 *  This is a build capability, not mutable user state, so panel/settings can
+	 *  decide their module graph without importing the browser-only runtime.
+	 */
+	workAvailable: () => __TAURI_INVOKE<boolean>("work_available"),
 	searchShortcutDefaults: () => __TAURI_INVOKE<SearchShortcut_Serialize[]>("search_shortcut_defaults"),
 	settingSet: (key: string, value: string) => __TAURI_INVOKE<OperationAdmission>("setting_set", { key, value }),
 	windowsDiagnosticsSettings: () => __TAURI_INVOKE<boolean>("windows_diagnostics_settings"),
@@ -3060,6 +3066,12 @@ export type RuntimeSecurityUpdateTarget = "zephium" | "operating_system" | "brow
  *  user-content degradation is projected independently in the same snapshot.
  */
 export type RuntimeStatus = {
+	/**
+	 *  Whether the optional Work/AI product graph is present in this build.
+	 *  Privileged chrome uses this capability rather than exposing dormant
+	 *  controls that cannot be fulfilled by a lean production build.
+	 */
+	work_available: boolean,
 	restart_required: boolean,
 	/**  Why a restart is required; none while it is not. */
 	restart_reason: RuntimeRestartReason | null,

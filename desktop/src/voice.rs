@@ -155,6 +155,7 @@ fn valid_request(request: &str) -> bool {
 #[cfg(target_os = "macos")]
 const PRIVACY_PANE: &str = "x-apple.systempreferences:com.apple.preference.security?";
 
+#[cfg(feature = "work-product")]
 fn fault_of(fault: zephium_voice::Fault) -> VoiceFaultV1 {
     use zephium_voice::Fault;
     match fault {
@@ -167,6 +168,7 @@ fn fault_of(fault: zephium_voice::Fault) -> VoiceFaultV1 {
     }
 }
 
+#[cfg(feature = "work-product")]
 fn permission(permission: zephium_voice::Permission) -> VoicePermissionV1 {
     match permission {
         zephium_voice::Permission::Granted => VoicePermissionV1::Granted,
@@ -951,6 +953,7 @@ mod tests {
         assert_eq!(value["microphone"], "undetermined");
     }
 
+    #[cfg(feature = "work-product")]
     #[test]
     fn a_switched_off_dictation_is_its_own_fault() {
         use zephium_voice::Fault;

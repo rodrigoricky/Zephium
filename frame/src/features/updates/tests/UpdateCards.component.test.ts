@@ -40,6 +40,7 @@ vi.mock("$shared/ipc/bindings", async () => {
 });
 
 const clear: RuntimeStatus = {
+  work_available: false,
   restart_required: false,
   restart_reason: null,
   session_set_aside: false,

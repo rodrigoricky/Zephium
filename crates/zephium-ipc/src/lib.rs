@@ -1454,6 +1454,10 @@ pub enum OperationStatus {
 /// user-content degradation is projected independently in the same snapshot.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct RuntimeStatus {
+    /// Whether the optional Work/AI product graph is present in this build.
+    /// Privileged chrome uses this capability rather than exposing dormant
+    /// controls that cannot be fulfilled by a lean production build.
+    pub work_available: bool,
     pub restart_required: bool,
     /// Why a restart is required; none while it is not.
     pub restart_reason: Option<RuntimeRestartReason>,

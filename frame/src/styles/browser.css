@@ -23,19 +23,10 @@
 }
 .stage-page {
   height: 100%;
-  transform-origin: 50% 40%;
-  /* Backwards, not both: a transform held after the entrance would make this
-     page the containing block of everything fixed inside it, and Work's panes
-     and lifts, placed in window coordinates, would land offset by the column. */
-  animation: stage-in var(--motion-page) var(--ease-emphasized) backwards;
+  /* Internal pages appear immediately; a 400ms opacity/scale entrance made
+     navigation feel delayed and forced another composite layer. */
+  animation: none;
 }
-@keyframes stage-in {
-  from {
-    opacity: 0;
-    scale: 0.985;
-  }
-}
-
 /* Work places native panes from measured rects, and a scale in flight would be
    measured: the pane would land off by the amount the page had left to grow,
    with no resize to say so. Its page only fades. */
@@ -704,9 +695,9 @@
   padding: 2px var(--sidebar-inset) 6px;
 }
 
-/* The current tab's plate in flight between two rows (selection-glide.ts).
-   It sits under everything the rows draw; the rows it leaves and reaches
-   stop painting their own plate while it travels. */
+/* A current selection's plate in flight between rows (plate-glide.ts). It
+   remains available to lightweight internal navigation, not browser-tab
+   switching, which now updates immediately. */
 .selection-glide {
   position: absolute;
   z-index: 0;

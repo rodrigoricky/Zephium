@@ -110,6 +110,7 @@ test("a development build only says that updates are off", async () => {
 test("a system behind on security updates is explained where the rail sends people", async () => {
   native.status = { state: "upToDate" };
   emitNativeEvent("runtimeStatusChanged", {
+    work_available: false,
     restart_required: false,
     restart_reason: null,
     session_set_aside: false,
@@ -287,6 +288,7 @@ test("the log folder opens from About, and settings search finds both actions", 
 test("a restart the runtime waits on is offered in About, even without updates", async () => {
   native.status = { state: "unavailable" };
   emitNativeEvent("runtimeStatusChanged", {
+    work_available: false,
     restart_required: true,
     restart_reason: "runtime_update",
     session_set_aside: false,

@@ -2,6 +2,7 @@ import { commands, type RuntimeStatus } from "$shared/ipc/bindings";
 import { events } from "$shared/ipc/native-events";
 
 let state = $state.raw<RuntimeStatus>({
+  work_available: false,
   restart_required: false,
   restart_reason: null,
   session_set_aside: false,
@@ -69,6 +70,7 @@ export function dispose() {
   unlisten?.();
   unlisten = null;
   state = {
+    work_available: false,
     restart_required: false,
     restart_reason: null,
     session_set_aside: false,

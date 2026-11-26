@@ -265,6 +265,8 @@ impl Hub {
             &request
         {
             #[cfg(not(feature = "work-execution"))]
+            let _ = media;
+            #[cfg(not(feature = "work-execution"))]
             return Err(WorkError::Unavailable);
             #[cfg(feature = "work-execution")]
             {

@@ -433,7 +433,7 @@ fn serve_page_frame(
             Some(png) => respond(200, png.as_ref().clone(), "image/png"),
             None => {
                 #[cfg(feature = "work-development-traces")]
-                super::work_provider::record_diagnostic(format_args!(
+                super::record_work_diagnostic(format_args!(
                     "work: phase=page_frame served=false attempt={attempt} step={step}"
                 ));
                 respond(404, Vec::new(), "text/plain")
@@ -1022,7 +1022,7 @@ pub(crate) async fn media_admit_remote(
         Ok(MediaAdmitV1::Refused { error }) => Some(*error),
         _ => None,
     };
-    super::work_provider::record_diagnostic(format_args!(
+    super::record_work_diagnostic(format_args!(
         "work: phase=media_admit outcome={outcome} error={error:?} fetch={:?} bytes={} elapsed_ms={}",
         trace.fetch,
         trace.bytes,

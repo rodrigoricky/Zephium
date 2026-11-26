@@ -11,7 +11,14 @@ fn automatic_pip_follows_tab_selection_and_respects_split_visibility_and_prefere
     shell.handle(Command::Activate(first));
     assert_eq!(
         *engine.automatic_pip.lock().unwrap(),
-        vec![(Some(second), true), (Some(first), false)]
+        vec![(Some(first), false)]
+    );
+    engine.automatic_pip.lock().unwrap().clear();
+    shell.operation_set_app_setting("tabs.automatic-pip".into(), "true".into());
+    shell.focus_tab(second);
+    assert_eq!(
+        *engine.automatic_pip.lock().unwrap(),
+        vec![(Some(first), true), (Some(second), false)]
     );
     engine.automatic_pip.lock().unwrap().clear();
     shell.windows.focused_mut().unwrap().splits = Some(Pane::Branch {
@@ -20,10 +27,10 @@ fn automatic_pip_follows_tab_selection_and_respects_split_visibility_and_prefere
         a: Box::new(Pane::leaf(first)),
         b: Box::new(Pane::leaf(second)),
     });
-    shell.focus_tab(second);
+    shell.focus_tab(first);
     assert_eq!(
         *engine.automatic_pip.lock().unwrap(),
-        vec![(Some(second), false)]
+        vec![(Some(first), false)]
     );
     shell.operation_set_app_setting("tabs.automatic-pip".into(), "false".into());
     assert_eq!(

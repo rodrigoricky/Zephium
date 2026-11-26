@@ -147,6 +147,7 @@ impl Shell {
 
     pub(super) fn project_runtime_status(&self) {
         (self.emit)(Projection::RuntimeStatus(RuntimeStatus {
+            work_available: cfg!(feature = "work-runtime"),
             restart_required: self.runtime_restart_required,
             // A profile's tabs already say why; the pill names the restart
             // the person can act on, which then also adopts any new runtime.

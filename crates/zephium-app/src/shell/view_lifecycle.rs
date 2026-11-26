@@ -540,6 +540,12 @@ impl Shell {
 
     /// Suspending or discarding would cut off what the person hears, watches
     /// in picture in picture, or sends from a camera or microphone.
+    ///
+    /// The native audible signal is the strongest protection for sound, but
+    /// the page media report is also needed for a normal background video or
+    /// audio element while WebKit is between native audio notifications. A
+    /// reported playing item remains resident until it pauses or ends; this
+    /// protects real playback without keeping ordinary media pages awake.
     pub(super) fn keeps_running(&self, id: ItemId) -> bool {
         self.items.tab(id).is_some_and(|tab| {
             tab.audio.shown()
@@ -547,7 +553,10 @@ impl Shell {
                     .capture
                     .as_ref()
                     .is_some_and(|(_, state)| state.is_capturing())
-        }) || self.media.get(id).is_some_and(|media| media.in_pip)
+        }) || self
+            .media
+            .get(id)
+            .is_some_and(|media| media.in_pip || (media.playing && !media.ended))
     }
 
     /// A page that starts sound, capture or picture in picture wakes now, and

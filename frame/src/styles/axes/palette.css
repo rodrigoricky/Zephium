@@ -1,8 +1,8 @@
 /*
  * The theme axis: three seeds per mode (ground, ink, accent) and one
- * contrast, from which the whole ladder is mixed. The graphite default never
- * matches here, so its literal values in tokens.css stay exactly as they are;
- * a chosen theme sets `data-palette` and the seeds on the root
+ * contrast, from which the whole ladder is mixed. Ricky's default keeps its
+ * literal red values in tokens.css; a chosen theme sets `data-palette` and
+ * the seeds on the root
  * (domain/appearance/palette.ts). A preview declares the same seeds on its
  * own subtree with `data-theme-scope` and gets its own ladder.
  *

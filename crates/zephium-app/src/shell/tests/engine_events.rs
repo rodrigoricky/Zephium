@@ -209,6 +209,7 @@ fn bootstrap_projects_every_sanitized_runtime_security_advisory() {
     assert_eq!(
         statuses.lock().unwrap().as_slice(),
         &[RuntimeStatus {
+            work_available: false,
             restart_required: false,
             restart_reason: None,
             session_set_aside: false,

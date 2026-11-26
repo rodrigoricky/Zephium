@@ -5,6 +5,7 @@
 //! pending state first.
 
 mod activity;
+#[cfg(feature = "agent-audit")]
 mod agent_audit;
 #[cfg(feature = "work-execution")]
 mod agent_work;
@@ -19,6 +20,7 @@ use std::thread;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+#[cfg(feature = "agent-audit")]
 use zephium_agentic::{AgentAuditCompletion, AgentAuditDelivery};
 use zephium_core::blocker::{BlockerConfig, BlockerConfigRevision, BlockerSitePreferences};
 use zephium_core::downloads::{DownloadStoreCall, DownloadStoreReply};
@@ -50,8 +52,10 @@ use crate::hub::{
 use crate::migrations;
 
 use activity::{ActivityWrite, ActivityWritePermit, PendingActivityWrites};
+#[cfg(feature = "agent-audit")]
 use agent_audit::AgentAuditDeliveryPermit;
 #[cfg(test)]
+#[cfg(all(test, feature = "agent-audit"))]
 use agent_audit::MAX_PENDING_AGENT_AUDIT_DELIVERIES;
 
 const DEBOUNCE: Duration = Duration::from_millis(400);
@@ -485,6 +489,7 @@ enum Cmd {
         Sender<ProfileDeletionAuthorizeOutcome>,
     ),
     FinalizeProfileDeletion(ProfileId, Sender<ProfileDeletionFinalizeOutcome>),
+    #[cfg(feature = "agent-audit")]
     AppendAgentAudit(
         AgentAuditDelivery,
         AgentAuditDeliveryPermit,
@@ -512,6 +517,7 @@ pub struct SqliteStore {
     userscript_mutation_admission: Arc<Mutex<UserscriptMutationAdmission>>,
     page_permission_mutation_admission: Arc<Mutex<PagePermissionMutationAdmission>>,
     activity_admission: Arc<Mutex<activity::ActivityAdmission>>,
+    #[cfg(feature = "agent-audit")]
     agent_audit_delivery_admission: OnceLock<Arc<AtomicUsize>>,
     lifecycle: RwLock<ActorLifecycle>,
     shutdown_clean: AtomicBool,
@@ -656,6 +662,7 @@ impl SqliteStore {
             userscript_mutation_admission,
             page_permission_mutation_admission,
             activity_admission: Arc::new(Mutex::new(activity::ActivityAdmission::default())),
+            #[cfg(feature = "agent-audit")]
             agent_audit_delivery_admission: OnceLock::new(),
             lifecycle: RwLock::new(ActorLifecycle {
                 join: Some(join),
@@ -2483,6 +2490,7 @@ fn actor(
             Some(Cmd::AgentWorkArtifact(request, _permit, completion)) => {
                 agent_work::settle_artifact(&mut hub, request, completion);
             }
+            #[cfg(feature = "agent-audit")]
             Some(Cmd::AppendAgentAudit(delivery, _permit, completion)) => {
                 if let Some(message) =
                     agent_audit::append_and_settle(&mut hub, delivery, completion).diagnostic()

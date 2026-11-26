@@ -60,6 +60,7 @@ afterEach(() => {
 async function start(advisory: boolean) {
   await runtime.init();
   emitNativeEvent("runtimeStatusChanged", {
+    work_available: false,
     restart_required: false,
     restart_reason: null,
     session_set_aside: false,

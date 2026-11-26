@@ -66,6 +66,7 @@
     position: absolute;
     left: 0;
     opacity: var(--sky-edge-strength);
+    filter: hue-rotate(150deg) saturate(1.15);
     mask-image: var(--sky-edge-falloff), var(--sky-edge-ends);
     mask-composite: intersect;
   }

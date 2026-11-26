@@ -31,7 +31,6 @@
   import { TabList } from "$features/tabs";
   import { TabRail } from "$features/tabs";
   import { loadNavigationError, loadTabCapacityState } from "$features/tabs";
-  import { selectionGlide } from "$features/tabs";
   import * as tabDrag from "$session/tab-drag.svelte";
   import { requestTab } from "$session/work-tab.svelte";
   import { expanded as sidebarWidth, expandBriefly } from "$session/sidebar-mode.svelte";
@@ -271,36 +270,6 @@
     Math.max(1, Math.floor((besideRoom + SHELF_LEAD + TILE_GAP) / (TILE_FLOOR + TILE_GAP))),
   );
 
-  // The current tab's plate travels to the next current tab. Measured before
-  // the change lands and played after it, across every list in the column.
-  // Another space's list is a different sheet, so a plate never crosses to it:
-  // the new space simply shows its own current tab.
-  let shownActive: string | null = null;
-  let shownSpace: string | null = null;
-  let glideFrom: ReturnType<typeof selectionGlide.capture> = null;
-  $effect.pre(() => {
-    const next = tabs.activeId();
-    const space = tabs.activeSpaceId();
-    untrack(() => {
-      if (next === shownActive) return;
-      const origin = selectionGlide.capture(shownActive);
-      glideFrom = space === shownSpace ? origin : null;
-    });
-  });
-  $effect(() => {
-    const next = tabs.activeId();
-    const space = tabs.activeSpaceId();
-    untrack(() => {
-      if (next === shownActive) {
-        shownSpace = space;
-        return;
-      }
-      selectionGlide.play(glideFrom, next);
-      glideFrom = null;
-      shownActive = next;
-      shownSpace = space;
-    });
-  });
   let tree = $derived(sidebarTree(tabs.sidebarNodes(), tabs.tabs()));
   let keptBeside = $derived(tree.favorites.slice(0, beside));
   let keptAbove = $derived(tree.favorites.slice(beside));

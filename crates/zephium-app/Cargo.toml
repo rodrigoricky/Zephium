@@ -11,11 +11,11 @@ windows-namespace-validation = ["work-runtime", "zephium-private-fs/windows-name
 # ordinary desktop graph does not enable it until a concrete lifecycle owner
 # and its full platform qualification are integrated.
 work-planning = ["dep:serde", "dep:tokio", "dep:zephium-agentic", "zephium-agentic/provider-transport", "dep:lopdf"]
-work-runtime = ["work-planning", "dep:reqwest", "dep:socket2", "dep:serde", "dep:sha2", "dep:sha1", "dep:flate2", "dep:regex", "dep:globset", "dep:libc", "dep:ignore", "dep:grep-searcher", "dep:grep-regex", "dep:grep-matcher", "dep:similar", "dep:zephium-mcp", "dep:tempfile", "dep:zephium-private-fs", "dep:objc2-foundation", "dep:objc2"]
+work-runtime = ["work-planning", "zephium-store/work-execution", "dep:reqwest", "dep:socket2", "dep:serde", "dep:sha2", "dep:sha1", "dep:flate2", "dep:regex", "dep:globset", "dep:libc", "dep:ignore", "dep:grep-searcher", "dep:grep-regex", "dep:grep-matcher", "dep:similar", "dep:zephium-mcp", "dep:tempfile", "dep:zephium-private-fs", "dep:objc2-foundation", "dep:objc2"]
 # Explicit public synthesis diagnostics; agentic refuses probe-harness in optimized builds.
 work-synthesis-probe = ["work-runtime", "zephium-agentic/probe-harness"]
 agentic-browser = ["dep:zephium-agentic"]
-work-execution = ["agentic-browser", "dep:zephium-agent-controller", "dep:zephium-agent-runtime", "dep:zephium-agent-provider-transport"]
+work-execution = ["agentic-browser", "zephium-store/work-execution", "dep:zephium-agent-controller", "dep:zephium-agent-runtime", "dep:zephium-agent-provider-transport"]
 # Explicit public-data qualification only; dependencies independently refuse release.
 work-execution-probe = ["work-execution", "zephium-agent-controller/probe-harness"]
 # Browser-owned camera/microphone prompts for foreground macOS tabs.
@@ -67,7 +67,7 @@ windows = { version = "0.61", features = ["Win32_Foundation", "Win32_Globalizati
 [dev-dependencies]
 zephium-agent-model-catalog.workspace = true
 serde_json.workspace = true
-zephium-store = { workspace = true, features = ["work-execution"] }
+zephium-store.workspace = true
 tempfile.workspace = true
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]

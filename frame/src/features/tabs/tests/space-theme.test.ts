@@ -20,7 +20,7 @@ test("moving between spaces that dress the window alike applies nothing", async 
   expect(apply).toHaveBeenCalledOnce();
 });
 
-test("a change in the same space applies at once, and a different theme crossfades", async () => {
+test("a theme change applies at once without a full-window transition", async () => {
   const applySpaceTheme = await fresh();
   const apply = vi.fn();
   applySpaceTheme("a", "k", apply);
@@ -29,6 +29,6 @@ test("a change in the same space applies at once, and a different theme crossfad
   const transition = vi.fn((run: () => void) => run());
   vi.stubGlobal("document", { startViewTransition: transition });
   applySpaceTheme("b", "k3", apply);
-  expect(transition).toHaveBeenCalledOnce();
+  expect(transition).not.toHaveBeenCalled();
   expect(apply).toHaveBeenCalledTimes(3);
 });

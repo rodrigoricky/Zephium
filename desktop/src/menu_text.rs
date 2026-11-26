@@ -50,7 +50,7 @@ fn translated(tag: &str) -> Option<&'static str> {
 pub(crate) fn set_language(preference: Option<&str>) -> bool {
     let wanted = match preference {
         Some(tag) if tag != "system" => translated(tag),
-        _ => zephium_voice::preferred_languages()
+        _ => system_preferred_languages()
             .iter()
             .find_map(|tag| {
                 translated(tag)
@@ -70,6 +70,59 @@ pub(crate) fn set_language(preference: Option<&str>) -> bool {
         Some((locale, serde_json::from_str(text).ok()?))
     });
     true
+}
+
+#[cfg(target_os = "macos")]
+fn system_preferred_languages() -> Vec<String> {
+    use objc2_foundation::NSLocale;
+
+    NSLocale::preferredLanguages()
+        .iter()
+        .map(|tag| tag.to_string())
+        .take(8)
+        .collect()
+}
+
+#[cfg(target_os = "windows")]
+fn system_preferred_languages() -> Vec<String> {
+    use windows::core::PWSTR;
+    use windows::Win32::Globalization::{GetUserPreferredUILanguages, MUI_LANGUAGE_NAME};
+
+    let (mut count, mut length) = (0u32, 0u32);
+    // SAFETY: the size query supplies the exact UTF-16 buffer length for the
+    // second call; the returned buffer is owned by this function.
+    unsafe {
+        if GetUserPreferredUILanguages(MUI_LANGUAGE_NAME, &mut count, None, &mut length).is_err()
+            || length == 0
+        {
+            return Vec::new();
+        }
+        let mut buffer = vec![0u16; length as usize];
+        if GetUserPreferredUILanguages(
+            MUI_LANGUAGE_NAME,
+            &mut count,
+            Some(PWSTR(buffer.as_mut_ptr())),
+            &mut length,
+        )
+        .is_err()
+        {
+            return Vec::new();
+        }
+        buffer
+            .split(|value| *value == 0)
+            .filter_map(|value| (!value.is_empty()).then(|| String::from_utf16(value).ok()?))
+            .take(8)
+            .collect()
+    }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
+fn system_preferred_languages() -> Vec<String> {
+    std::env::var("LANG")
+        .ok()
+        .into_iter()
+        .map(|value| value.split('.').next().unwrap_or(&value).replace('_', "-"))
+        .collect()
 }
 
 #[cfg(any(target_os = "windows", target_os = "macos"))]

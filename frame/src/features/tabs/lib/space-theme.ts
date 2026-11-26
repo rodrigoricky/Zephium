@@ -1,5 +1,4 @@
 import type { SpaceThemeView } from "$shared/ipc/bindings";
-import { reducedMotion } from "$shared/lib/motion";
 
 /** The `ui.theme` and `ui.theme-custom` values a space's own theme stands in for. */
 export function spaceThemeValues(
@@ -17,23 +16,17 @@ let shownKey = "";
 
 /**
  * Applies the window's customization. Moving to a space that wears another
- * theme crossfades the whole window instead of snapping; a change made in
- * Appearance applies as it always has. Moving between spaces that dress the
- * window the same way applies nothing, so a switch repaints no chrome.
+ * theme applies immediately; a full-document View Transition would capture
+ * and repaint the whole browser window during a switch. Moving between spaces
+ * that dress the window the same way applies nothing, so a switch repaints no
+ * chrome.
  */
 export function applySpaceTheme(space: string | null, key: string, apply: () => void) {
   const moved = space !== shownSpace;
   const changed = key !== shownKey;
   const first = shownSpace === null;
-  const crossfade =
-    !first &&
-    moved &&
-    changed &&
-    !reducedMotion() &&
-    typeof document.startViewTransition === "function";
   shownSpace = space;
   shownKey = key;
   if (!first && moved && !changed) return;
-  if (crossfade) document.startViewTransition(apply);
-  else apply();
+  apply();
 }

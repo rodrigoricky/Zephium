@@ -1,5 +1,30 @@
 {
+  "productName": "Ricky",
+  "identifier": "app.ricky.browser",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "Ricky",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 680,
+        "minHeight": 480,
+        "hiddenTitle": true,
+        "titleBarStyle": "Overlay",
+        "transparent": true,
+        "trafficLightPosition": {
+          "x": 7,
+          "y": 22
+        },
+        "url": "browser.html"
+      }
+    ]
+  },
   "bundle": {
+    "publisher": "Ricky",
+    "shortDescription": "A fast, private and focused browser.",
     "macOS": {
       "entitlements": "Entitlements.plist",
       "dmg": {

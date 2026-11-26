@@ -7,15 +7,14 @@
   /* stylelint-disable-next-line custom-property-pattern -- Tailwind's namespace reset. */
   --radius-*: initial;
 
-  /* The tonal ladder. This interface has no accent hue, so luminance carries
-     every state and each rung has to be separable at a glance: the old ladder
-     spanned five names across four points of L* and read as one flat field.
-     A card has to lift off its page without either of them going black. */
-  --color-canvas: #1a1a1d;
-  --color-page: #1a1a1d;
-  --color-chrome: #1f1f22;
-  --color-surface: #26262a;
-  --color-raised: #2c2c30;
+  /* The tonal ladder keeps surfaces separated by luminance; the restrained
+     red accent is reserved for focus and selected controls. A card has to lift
+     off its page without either of them going black. */
+  --color-canvas: #241216;
+  --color-page: #241216;
+  --color-chrome: #2b171c;
+  --color-surface: #341c22;
+  --color-raised: #3d2229;
 
   /* The menu's own ground, and deliberately not the raised rung. Glass is only
      visible as the difference between the sheet and what is under it, so a
@@ -23,7 +22,7 @@
      matter how low the alpha goes — there is nothing to see through to. This
      rung sits well above the page so the sheet stays legible while most of
      what is behind it comes through. */
-  --color-float: #3d3d44;
+  --color-float: #522c35;
   --color-menu: color-mix(in srgb, var(--color-float) var(--wash-raised), transparent);
 
   /* The menu layer. Rows here are taller than anywhere else in the product:
@@ -93,10 +92,10 @@
   --scroll-thumb: rgb(255 255 255 / 0.16);
   --scroll-thumb-hover: rgb(255 255 255 / 0.28);
 
-  --color-text: #f4f4f6;
-  --color-label-secondary: #d8d8db;
-  --color-muted: rgb(244 244 246 / 0.68);
-  --color-faint: rgb(244 244 246 / 0.44);
+  --color-text: #f6e9ea;
+  --color-label-secondary: #e5cfd2;
+  --color-muted: rgb(246 233 234 / 0.68);
+  --color-faint: rgb(246 233 234 / 0.44);
 
   /* Controls are fill and nothing else, on the same ladder as a field, so a
      button, a chip, a checkbox and an input in one row are the same material
@@ -129,20 +128,18 @@
   --color-switch-glass: rgb(255 255 255 / 0.1);
   --color-switch-rim: rgb(255 255 255 / 0.85);
 
-  /* The top of the ladder, and the reason this interface needs no accent hue:
-     the thing that is on is simply the brightest thing in the frame. Reserved
-     for genuine state — never decoration — and neutral whatever tint is set,
-     so an on-state cannot drift with the wallpaper the way a hue does. */
-  --color-lit: #ededf0;
-  --color-lit-hover: #f7f7fa;
-  --color-on-lit: #161619;
-  --color-lit-soft: rgb(237 237 240 / 0.16);
+  /* The top of the ladder is reserved for genuine state, never decoration;
+     the red accent remains subdued so an on-state stays readable. */
+  --color-lit: #f0dadd;
+  --color-lit-hover: #faeef0;
+  --color-on-lit: #2a1015;
+  --color-lit-soft: rgb(240 218 221 / 0.16);
 
-  /* The accent follows the space tint. It defaults to the lit rung, so the
-     product ships neutral and a chosen tint colours only what it should. */
-  --color-accent: var(--color-lit);
+  /* Ricky's default chrome is warm red; explicit space tints still replace
+     only the accent, leaving content and semantic status colours intact. */
+  --color-accent: #d77983;
   --color-accent-hover: var(--color-lit-hover);
-  --color-on-accent: var(--color-on-lit);
+  --color-on-accent: #2a1015;
   --color-accent-soft: color-mix(in srgb, var(--color-accent) 16%, transparent);
   --color-ring: var(--white-a50);
   --color-tint-graphite: var(--gray-400);
@@ -630,12 +627,12 @@
      card and a popover go white, but a page now sits above its chrome rather
      than below it. That inversion is the platform convention in both themes
      and it keeps chrome reading as the thing you look through. */
-  --color-page: #f1f1f3;
-  --color-canvas: #f1f1f3;
-  --color-chrome: var(--gray-150);
-  --color-surface: var(--gray-0);
-  --color-raised: var(--gray-0);
-  --color-float: var(--gray-0);
+  --color-page: #f8eeee;
+  --color-canvas: #f8eeee;
+  --color-chrome: #f3e3e6;
+  --color-surface: #fff8f8;
+  --color-raised: #fffafa;
+  --color-float: #fffafa;
   --color-menu: color-mix(in srgb, var(--color-float) var(--wash-raised), transparent);
   --color-menu-separator: rgb(24 24 27 / 0.09);
 
@@ -688,10 +685,10 @@
   --scroll-thumb: rgb(24 24 27 / 0.2);
   --scroll-thumb-hover: rgb(24 24 27 / 0.34);
 
-  --color-text: #1c1c1f;
-  --color-label-secondary: #55555c;
-  --color-muted: rgb(28 28 31 / 0.62);
-  --color-faint: rgb(28 28 31 / 0.42);
+  --color-text: #3b1d22;
+  --color-label-secondary: #6d4d53;
+  --color-muted: rgb(59 29 34 / 0.62);
+  --color-faint: rgb(59 29 34 / 0.42);
 
   --color-control: #ffffff;
   --color-control-hover: #f9f9f9;
@@ -716,12 +713,12 @@
   /* On a light ground the brightest rung cannot be the loudest one, so the
      lit end of the ladder inverts to ink. Everything that reads it — the on
      switch, the checked box, a primary button — inverts with it. */
-  --color-lit: #222226;
-  --color-lit-hover: #2e2e35;
+  --color-lit: #9f3d4b;
+  --color-lit-hover: #b94d5c;
   --color-on-lit: var(--gray-0);
   --color-lit-soft: rgb(34 34 38 / 0.12);
   --color-ring: var(--ink-a40);
-  --color-tint-graphite: #5e5e64;
+  --color-tint-graphite: #93414e;
   --color-tint-sky: #3b82e6;
   --color-tint-sage: #2f8a5e;
   --color-tint-rose: #d2545e;

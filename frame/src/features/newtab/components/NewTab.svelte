@@ -22,7 +22,7 @@
   import { focus, localDay } from "$domain/time";
   import { groundPath, notchShape, notchWidth } from "../lib/ground";
   import { layout, type Box } from "../lib/layout";
-  import { WORDMARK } from "$shared/lib/wordmark";
+  import { RICKY_WORDMARK } from "../lib/ricky-wordmark";
   import { reducedMotion } from "$shared/lib/motion";
   import {
     PICTURE,
@@ -266,8 +266,8 @@
   let lip = $derived(notchShape(width, height, page.notch));
   let fieldWidth = $derived(notchWidth(width, page.notch));
   let letters = $derived(
-    `scale(${page.mark.w / WORDMARK.width}) ` +
-      `translate(${-WORDMARK.x} ${-WORDMARK.y}) scale(${WORDMARK.scaleX} ${WORDMARK.scaleY})`,
+    `scale(${page.mark.w / RICKY_WORDMARK.width}) ` +
+      `translate(${-RICKY_WORDMARK.x} ${-RICKY_WORDMARK.y}) scale(${RICKY_WORDMARK.scaleX} ${RICKY_WORDMARK.scaleY})`,
   );
   // One pass of light across the name as the first sky arrives, then
   // stillness: driven by the document, nothing left running once it passes.
@@ -399,9 +399,9 @@
   {/if}
 
   <!-- The name, drawn only as large as itself. -->
-  {#if showWordmark}<svg class="mark" role="img" aria-label="Zephium" style={at(page.mark)}>
+  {#if showWordmark}<svg class="mark" role="img" aria-label="Ricky" style={at(page.mark)}>
       <defs>
-        <path id={`${id}-letters`} d={WORDMARK.d} transform={letters} />
+        <path id={`${id}-letters`} d={RICKY_WORDMARK.d} transform={letters} />
         {#if glint && useSky}<linearGradient
             id={`${id}-glint`}
             gradientUnits="userSpaceOnUse"
@@ -633,6 +633,10 @@
 
   .sky {
     background-repeat: no-repeat;
+
+    /* Keep the original wallpaper and halftone treatment, but give Ricky's
+       built-in Sky a warm red color grade. White clouds remain neutral. */
+    filter: hue-rotate(150deg) saturate(1.15);
   }
 
   .rim {

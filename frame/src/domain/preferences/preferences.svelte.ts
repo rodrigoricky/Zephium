@@ -37,7 +37,7 @@ const defaults = {
   "tabs.new-position": "end",
   "tabs.after-close": "next",
   "tabs.switch-to-open": "true",
-  "tabs.automatic-pip": "true",
+  "tabs.automatic-pip": "false",
   "tabs.startup": "new-tab",
   "tabs.startup-pages": "",
   "tabs.home": "",
@@ -80,6 +80,10 @@ let shortcutDefaults = $state.raw<SearchShortcut[]>([]);
 const values = $state<Record<PreferenceKey, string>>({ ...defaults });
 let pending = $state<PreferenceKey | null>(null);
 let failed = $state(false);
+// The optional Work/AI graph is a native build capability, not a user
+// preference. Keep the projection in this lightweight module so panel and
+// settings entries do not pull the browser-only runtime bundle into panel.
+let workAvailable = $state(false);
 let epoch = 0;
 let stop: (() => void) | null = null;
 let initialized = false;
@@ -100,10 +104,11 @@ export const value = (key: PreferenceKey) => values[key];
 export const saving = () => pending !== null;
 export const saveFailed = () => failed;
 /** AI: models, agents and dictation. Off, no AI surface is shown. */
-export const aiEnabled = () => values["ai.enabled"] !== "false";
+export const aiEnabled = () => workAvailable && values["ai.enabled"] !== "false";
 export type Feature = "work" | "notes" | "tasks" | "time";
 /** A feature switch: off, the feature leaves the app; its data stays. */
-export const enabled = (feature: Feature) => values[`${feature}.enabled`] !== "false";
+export const enabled = (feature: Feature) =>
+  (feature !== "work" || workAvailable) && values[`${feature}.enabled`] !== "false";
 /** The feature a command belongs to. Mirrors `zephium_core::commands::feature_of`. */
 function featureOf(command: string): Feature | "ai" | null {
   if (["work.dictate", "tool.ai", "mode.choose"].includes(command)) return "ai";
@@ -149,6 +154,12 @@ async function initialize(generation: number, signal: AbortSignal) {
     return;
   }
   stop = unsubscribe;
+  try {
+    const available = await commands.workAvailable();
+    if (generation === epoch && !signal.aborted) workAvailable = available;
+  } catch {
+    if (generation === epoch && !signal.aborted) workAvailable = false;
+  }
   const reads = ["shortcutCatalogue", ...(Object.keys(defaults) as PreferenceKey[])] as const;
   // An observation timeout leaves its native request in flight. Every worker
   // shares the same deadline and stops after a timeout.
@@ -211,6 +222,7 @@ export function dispose() {
   initialized = false;
   stop?.();
   stop = null;
+  workAvailable = false;
   pending = null;
   shortcutDefaults = [];
   failed = false;

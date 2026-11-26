@@ -931,6 +931,62 @@ fn a_hidden_page_that_keeps_running_is_not_probed_for_discard() {
 }
 
 #[test]
+fn a_hidden_page_with_reported_media_playback_is_not_probed_for_discard() {
+    let (mut shell, engine, screen) = setup();
+    shell.residency.warm_view_limit = 1;
+    shell.residency.live_view_pressure_limit = 1;
+    shell.residency.discard_idle_min = std::time::Duration::ZERO;
+    shell.handle(Command::Bootstrap);
+    let playing = active_id(&screen);
+    navigate_and_commit(&mut shell, playing, "video.example");
+    shell.handle(Command::Engine(EngineEvent::MediaChanged {
+        id: playing,
+        media: Some(Box::new(zephium_core::media::MediaSnapshot {
+            title: String::new(),
+            artist: String::new(),
+            duration: Some(120.0),
+            position: 1.0,
+            rate: 1.0,
+            playing: true,
+            waiting: false,
+            ended: false,
+            can_pip: true,
+            in_pip: false,
+            item: "video-1".into(),
+        })),
+    }));
+    shell.handle(Command::Open);
+    let active = active_id(&screen);
+    navigate_and_commit(&mut shell, active, "active.example");
+    shell.handle(Command::Tick);
+
+    assert!(shell.residency.discard_probes.is_empty());
+    assert!(!engine
+        .calls()
+        .iter()
+        .any(|call| call.starts_with(&format!("probe-discard {playing} "))));
+
+    shell.handle(Command::Engine(EngineEvent::MediaChanged {
+        id: playing,
+        media: Some(Box::new(zephium_core::media::MediaSnapshot {
+            title: String::new(),
+            artist: String::new(),
+            duration: Some(120.0),
+            position: 2.0,
+            rate: 1.0,
+            playing: false,
+            waiting: false,
+            ended: false,
+            can_pip: true,
+            in_pip: false,
+            item: "video-1".into(),
+        })),
+    }));
+    shell.handle(Command::Tick);
+    assert_eq!(first_probing_discard(&shell).0, playing);
+}
+
+#[test]
 fn missing_probe_callback_times_out_fail_closed_with_bounded_state() {
     let (mut shell, _engine, screen) = setup();
     shell.residency.warm_view_limit = 1;

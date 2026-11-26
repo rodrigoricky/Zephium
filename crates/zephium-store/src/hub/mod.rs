@@ -4,6 +4,7 @@
 //! file-level isolation boundary. The hub owns every connection; a single
 //! actor thread (`actor.rs`) serializes all access.
 
+#[cfg(feature = "agent-audit")]
 mod agent_audit;
 #[cfg(feature = "work-execution")]
 mod agent_work;
@@ -58,6 +59,7 @@ use zephium_core::session::{
 
 use crate::{bounded_json, essentials, migrations};
 
+#[cfg(feature = "agent-audit")]
 pub(crate) use agent_audit::{AgentAuditAppendOutcome, MAX_DURABLE_AGENT_AUDIT_EVENTS};
 #[cfg(all(
     test,

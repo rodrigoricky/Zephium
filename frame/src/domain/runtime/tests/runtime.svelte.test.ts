@@ -47,6 +47,7 @@ describe("runtime status projection state", () => {
     expect(native.listen).toHaveBeenCalledOnce();
 
     native.emit({
+      work_available: false,
       restart_required: false,
       restart_reason: null,
       session_set_aside: false,
@@ -64,6 +65,7 @@ describe("runtime status projection state", () => {
     runtime.dispose();
     expect(native.stop).toHaveBeenCalledOnce();
     expect(runtime.status()).toEqual({
+      work_available: false,
       restart_required: false,
       restart_reason: null,
       session_set_aside: false,

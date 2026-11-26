@@ -14,18 +14,17 @@ describe("settings discovery", () => {
   });
 });
 
-it("finds the agent destinations without exposing unimplemented controls", async () => {
+it("does not expose optional agent destinations in the lean production graph", async () => {
   const { searchSettings, searchSections, sections } = await import("../lib/settings-model");
   expect(sections.some((section) => String(section.id) === "plugins")).toBe(false);
-  expect(searchSections("models").some((section) => section.id === "ai")).toBe(true);
-  expect(searchSections("site access").some((section) => section.id === "sites")).toBe(true);
-  expect(searchSections("MCP").some((section) => section.id === "mcp")).toBe(true);
-  for (const query of ["API key", "Jev", "TypeSafe"]) {
-    expect(searchSettings(query).map(({ section, target }) => ({ section, target }))).toEqual([
-      { section: "ai", target: "work.decisions.key" },
-    ]);
+  expect(searchSections("models").some((section) => section.id === "ai")).toBe(false);
+  expect(searchSections("site access").some((section) => section.id === "sites")).toBe(false);
+  expect(searchSections("MCP").some((section) => section.id === "mcp")).toBe(false);
+  for (const query of ["API key", "Jev", "TypeSafe", "Decisions"]) {
+    expect(
+      searchSettings(query).some(({ section }) => ["ai", "work"].includes(String(section))),
+    ).toBe(false);
   }
-  expect(searchSettings("Decisions").some((result) => result.section === "work")).toBe(false);
   expect(searchSettings("reset settings").some((result) => result.target === "about.reset")).toBe(
     true,
   );

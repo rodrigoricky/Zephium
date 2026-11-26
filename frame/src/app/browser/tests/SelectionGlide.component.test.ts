@@ -50,7 +50,7 @@ const select = (active: string, space: string | null = null, only = open) => {
 const row = (id: string) =>
   document.querySelector<HTMLElement>(`.browse-tab[data-zephium-tab-id="${id}"]`)!;
 
-test("the current tab's plate travels to the next one and hands itself back", async () => {
+test("the current tab changes without creating a selection animation", async () => {
   await page.viewport(900, 700);
   await surface.init();
   await tabs.init();
@@ -58,19 +58,12 @@ test("the current tab's plate travels to the next one and hands itself back", as
   await render(Shell);
 
   select("d");
-  const glide = document.querySelector<HTMLElement>(".selection-glide");
-  expect(glide).not.toBeNull();
-  expect(glide!.getAnimations().length).toBeGreaterThan(0);
-  // The destination does not paint a second plate under the travelling one.
-  expect(row("d").hasAttribute("data-gliding")).toBe(true);
-  expect(getComputedStyle(row("d")).backgroundColor).toBe("rgba(0, 0, 0, 0)");
-
-  await expect.poll(() => glide!.isConnected, { timeout: 2000 }).toBe(false);
+  expect(document.querySelector(".selection-glide")).toBeNull();
   expect(row("d").hasAttribute("data-gliding")).toBe(false);
   expect(getComputedStyle(row("d")).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
 });
 
-test("a second change mid-flight carries on from where the plate has got to", async () => {
+test("a second tab change also remains animation-free", async () => {
   await page.viewport(900, 700);
   await surface.init();
   await tabs.init();
@@ -79,9 +72,9 @@ test("a second change mid-flight carries on from where the plate has got to", as
 
   select("d");
   select("b");
-  expect(document.querySelectorAll(".selection-glide")).toHaveLength(1);
+  expect(document.querySelectorAll(".selection-glide")).toHaveLength(0);
   expect(row("d").hasAttribute("data-gliding")).toBe(false);
-  expect(row("b").hasAttribute("data-gliding")).toBe(true);
+  expect(row("b").hasAttribute("data-gliding")).toBe(false);
 });
 
 test("the current tab's plate never crosses from one space's list to another's", async () => {
@@ -97,7 +90,7 @@ test("the current tab's plate never crosses from one space's list to another's",
   expect(row("d").hasAttribute("data-gliding")).toBe(false);
   expect(row("d").dataset.selected).toBe("true");
 
-  // Within a space it travels as ever.
+  // Within a space the active row also changes immediately.
   select("c", "studio", open.slice(2));
-  expect(document.querySelector(".selection-glide")).not.toBeNull();
+  expect(document.querySelector(".selection-glide")).toBeNull();
 });

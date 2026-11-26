@@ -6,12 +6,13 @@ license.workspace = true
 
 [features]
 default = []
-work-execution = ["dep:zephium-private-fs"]
+work-execution = ["agent-audit", "dep:zephium-private-fs"]
+agent-audit = ["dep:zephium-agentic"]
 # Explicit non-shipping OS fixture campaign; private-fs rejects release builds.
 windows-namespace-validation = ["work-execution", "zephium-private-fs/windows-namespace-validation"]
 
 [dependencies]
-zephium-agentic.workspace = true
+zephium-agentic = { workspace = true, optional = true }
 zephium-core.workspace = true
 zephium-private-fs = { workspace = true, optional = true }
 rusqlite.workspace = true
@@ -23,6 +24,7 @@ url.workspace = true
 ulid.workspace = true
 
 [dev-dependencies]
+zephium-agentic.workspace = true
 tempfile.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]

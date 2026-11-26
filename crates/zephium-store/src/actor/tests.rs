@@ -61,6 +61,7 @@ fn test_store_with_sender(tx: SyncSender<Cmd>) -> SqliteStore {
         page_permission_mutation_admission: Arc::new(Mutex::new(
             PagePermissionMutationAdmission::default(),
         )),
+        #[cfg(feature = "agent-audit")]
         agent_audit_delivery_admission: OnceLock::new(),
         activity_admission: Arc::new(Mutex::new(activity::ActivityAdmission::default())),
         lifecycle: RwLock::new(ActorLifecycle {
@@ -3980,6 +3981,7 @@ fn legacy_import_resumes_without_duplicating_committed_history() {
     assert!(!legacy_path.exists());
 }
 
+#[cfg(feature = "agent-audit")]
 fn agent_audit_ledger() -> zephium_agentic::AgentAuditLedger {
     use zephium_agentic::{
         AgentAccountScope, AgentAuditEventId, AgentDelegationSpec, AgentDelegationTopology,
@@ -4043,6 +4045,7 @@ fn agent_audit_ledger() -> zephium_agentic::AgentAuditLedger {
 }
 
 #[test]
+#[cfg(feature = "agent-audit")]
 fn agent_audit_actor_commits_and_reconciles_the_exact_in_flight_delivery() {
     use zephium_agentic::{
         AgentAuditDeliveryId, AgentAuditDeliveryOutcome, AgentAuditDispatch, AgentAuditPort,
@@ -4094,6 +4097,7 @@ fn agent_audit_actor_commits_and_reconciles_the_exact_in_flight_delivery() {
 }
 
 #[test]
+#[cfg(feature = "agent-audit")]
 fn agent_audit_admission_shares_live_readers_but_respects_terminal_exclusion() {
     use zephium_agentic::{
         AgentAuditDeliveryId, AgentAuditDeliveryOutcome, AgentAuditDispatch, AgentAuditPort,
@@ -4127,6 +4131,7 @@ fn agent_audit_admission_shares_live_readers_but_respects_terminal_exclusion() {
 }
 
 #[test]
+#[cfg(feature = "agent-audit")]
 fn agent_audit_actor_admission_is_independently_bounded_and_releases_commands() {
     use zephium_agentic::{
         AgentAuditDeliveryId, AgentAuditDeliveryOutcome, AgentAuditDispatch, AgentAuditPort,
@@ -4193,6 +4198,7 @@ fn agent_audit_actor_admission_is_independently_bounded_and_releases_commands() 
 }
 
 #[test]
+#[cfg(feature = "agent-audit")]
 fn agent_audit_completion_panic_is_contained_by_the_actor() {
     use zephium_agentic::{AgentAuditDeliveryId, AgentAuditDispatch, AgentAuditPort};
 
